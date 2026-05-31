@@ -1,0 +1,90 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: api-communication-validator
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+external-apis:
+  configs:
+    - name: httpbin-200
+      method: GET
+      url: https://httpbin.org/status/200
+      expected-status: 200
+      timeout-ms: 3000
+      auth:
+        type: NONE
+
+    - name: httpbin-500
+      method: GET
+      url: https://httpbin.org/status/500
+      expected-status: 500
+      timeout-ms: 3000
+      auth:
+        type: NONE
+
+    - name: httpbin-timeout
+      method: GET
+      url: https://httpbin.org/delay/10
+      expected-status: 200
+      timeout-ms: 2000
+      auth:
+        type: NONE
+
+    - name: jsonplaceholder-post
+      method: GET
+      url: https://jsonplaceholder.typicode.com/posts/1
+      expected-status: 200
+      timeout-ms: 3000
+      auth:
+        type: NONE
+
+    - name: reqres-user
+      method: GET
+      url: https://reqres.in/api/users/2
+      expected-status: 200
+      timeout-ms: 3000
+      auth:
+        type: NONE
+
+    - name: dummyjson-products
+      method: GET
+      url: https://dummyjson.com/products
+      expected-status: 200
+      timeout-ms: 3000
+      auth:
+        type: NONE
+
+    # Example for a protected API using OAuth2 Client Credentials.
+    # Keep secrets outside the file and inject them with environment variables.
+    # - name: products-api
+    #   method: GET
+    #   url: https://api.example.com/products
+    #   expected-status: 200
+    #   timeout-ms: 3000
+    #   auth:
+    #     type: OAUTH2_CLIENT_CREDENTIALS
+    #     token-url: https://auth.example.com/oauth/token
+    #     expected-status: 200
+    #     client-id: ${PRODUCTS_CLIENT_ID}
+    #     client-secret: ${PRODUCTS_CLIENT_SECRET}
+    #     grant-type: client_credentials
+    #     scope: products.read
