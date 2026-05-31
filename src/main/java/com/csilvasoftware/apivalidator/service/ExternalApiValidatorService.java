@@ -2,6 +2,7 @@ package com.csilvasoftware.apivalidator.service;
 
 import com.csilvasoftware.apivalidator.dto.ApiValidationResult;
 import com.csilvasoftware.apivalidator.dto.AuthResult;
+import com.csilvasoftware.apivalidator.metrics.ExternalApiMetricsService;
 import com.csilvasoftware.apivalidator.properties.ExternalApisProperties;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -20,17 +21,20 @@ public class ExternalApiValidatorService {
     private final AuthService authService;
     private final RestClient.Builder restClientBuilder;
     private final RequestFactoryProvider requestFactoryProvider;
+    private final ExternalApiMetricsService metricsService;
 
     public ExternalApiValidatorService(
             ExternalApisProperties properties,
             AuthService authService,
             RestClient.Builder restClientBuilder,
-            RequestFactoryProvider requestFactoryProvider
+            RequestFactoryProvider requestFactoryProvider,
+            ExternalApiMetricsService metricsService
     ) {
         this.properties = properties;
         this.authService = authService;
         this.restClientBuilder = restClientBuilder;
         this.requestFactoryProvider = requestFactoryProvider;
+        this.metricsService = metricsService;
     }
 
     public List<ApiValidationResult> validateAll() {
@@ -54,7 +58,7 @@ public class ExternalApiValidatorService {
 
         if (!authResult.success()) {
             long duration = System.currentTimeMillis() - start;
-            return new ApiValidationResult(
+            return record(new ApiValidationResult(
                     config.getName(),
                     config.getUrl(),
                     config.getExpectedStatus(),
@@ -63,7 +67,7 @@ public class ExternalApiValidatorService {
                     false,
                     authResult.validation(),
                     "Authentication failed"
-            );
+            ));
         }
 
         try {
@@ -84,7 +88,7 @@ public class ExternalApiValidatorService {
             int actualStatus = response.getStatusCode().value();
             boolean success = actualStatus == config.getExpectedStatus();
 
-            return new ApiValidationResult(
+            return record(new ApiValidationResult(
                     config.getName(),
                     config.getUrl(),
                     config.getExpectedStatus(),
@@ -93,11 +97,11 @@ public class ExternalApiValidatorService {
                     success,
                     authResult.validation(),
                     null
-            );
+            ));
 
         } catch (Exception exception) {
             long duration = System.currentTimeMillis() - start;
-            return new ApiValidationResult(
+            return record(new ApiValidationResult(
                     config.getName(),
                     config.getUrl(),
                     config.getExpectedStatus(),
@@ -106,7 +110,12 @@ public class ExternalApiValidatorService {
                     false,
                     authResult.validation(),
                     exception.getMessage()
-            );
+            ));
         }
+    }
+
+    private ApiValidationResult record(ApiValidationResult result) {
+        metricsService.record(result);
+        return result;
     }
 }

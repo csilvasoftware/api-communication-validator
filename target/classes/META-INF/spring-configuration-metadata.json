@@ -2,21 +2,11 @@
   "groups": [
     {
       "name": "external-apis",
-      "type": "com.csilvasoftware.apivalidator.config.ExternalApisProperties",
-      "sourceType": "com.csilvasoftware.apivalidator.config.ExternalApisProperties"
-    },
-    {
-      "name": "external-apis",
       "type": "com.csilvasoftware.apivalidator.properties.ExternalApisProperties",
       "sourceType": "com.csilvasoftware.apivalidator.properties.ExternalApisProperties"
     }
   ],
   "properties": [
-    {
-      "name": "external-apis.configs",
-      "type": "java.util.List<com.csilvasoftware.apivalidator.config.ExternalApisProperties$ExternalApiConfig>",
-      "sourceType": "com.csilvasoftware.apivalidator.config.ExternalApisProperties"
-    },
     {
       "name": "external-apis.configs",
       "type": "java.util.List<com.csilvasoftware.apivalidator.properties.ExternalApisProperties$ExternalApiConfig>",
